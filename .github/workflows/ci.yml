@@ -43,6 +43,7 @@ jobs:
 
     # pydantic-settings las lee del entorno: en CI no hay .env.
     env:
+      DATABASE_URL: postgresql+psycopg://shopagent:shopagent@localhost:5432/shopagent_test
       TEST_DATABASE_URL: postgresql+psycopg://shopagent:shopagent@localhost:5432/shopagent_test
       REDIS_URL: redis://localhost:6379/0
 

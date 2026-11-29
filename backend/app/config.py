@@ -6,16 +6,15 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     """Configuración leída de variables de entorno o de `.env`.
 
-    Los valores por defecto apuntan a los servicios locales de docker-compose.yml.
+    Las URLs de la base de datos no tienen valor por defecto: sin credenciales
+    explícitas la app no arranca, en vez de heredar las de desarrollo.
     """
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    database_url: str = "postgresql+psycopg://darb:shopagent123@localhost:5433/shopagentPG"
+    database_url: str
     # Los tests la vacían y la recrean en cada ejecución.
-    test_database_url: str = (
-        "postgresql+psycopg://darb:shopagent123@localhost:5433/shopagent_test"
-    )
+    test_database_url: str
 
     # --- Autenticación ---
     # Sin valor por defecto: con un secreto conocido se podrían falsificar sesiones.

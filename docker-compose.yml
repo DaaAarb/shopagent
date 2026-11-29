@@ -5,7 +5,7 @@ services:
     image: postgres:17-alpine
     environment:
       POSTGRES_USER: darb
-      POSTGRES_PASSWORD: shopagent123
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en el .env de la raíz}
       POSTGRES_DB: shopagentPG
     ports:
       # Puerto del host 5433 para no chocar con otro PostgreSQL local en el 5432.
