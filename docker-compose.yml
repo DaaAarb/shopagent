@@ -5,7 +5,6 @@ services:
     image: postgres:17-alpine
     environment:
       POSTGRES_USER: darb
-      # La contraseña procede del .env de la raíz; sin ella, compose no arranca.
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en el .env de la raíz}
       POSTGRES_DB: shopagentPG
     ports:
