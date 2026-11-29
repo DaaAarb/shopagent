@@ -91,6 +91,7 @@ docs/       decisiones de diseño (ADR)
 Requisitos: Python 3.14, Node 20+ y Docker.
 
 ```bash
+cp .env.example .env               # en la raíz: elige POSTGRES_PASSWORD (lo lee docker compose)
 docker compose up -d db redis      # PostgreSQL 17 en :5433 (shopagentPG y shopagent_test) y Redis 7 en :6380
 
 python -m venv .venv
@@ -98,7 +99,7 @@ source .venv/Scripts/activate      # Windows (Git Bash) · en Linux/macOS: .venv
 
 cd backend
 pip install -r requirements-dev.txt   # ejecución + tests y lint
-cp .env.example .env               # rellena SECRET_KEY y GEMINI_API_KEY (gratis en aistudio.google.com)
+cp .env.example .env               # pon la misma contraseña en las URLs, y rellena SECRET_KEY y GEMINI_API_KEY (gratis en aistudio.google.com)
 
 alembic upgrade head               # crea/actualiza las tablas con las migraciones
 python scripts/seed.py             # BORRA y rellena la BD: 3 clientes (contraseña loba1234), 8 juguetes, 7 pedidos
