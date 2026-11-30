@@ -15,4 +15,3 @@ class ProductRead(BaseModel):
     material: str
     dog_size: DogSize
     image_url: str | None
-    model_url: str | None

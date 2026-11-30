@@ -37,7 +37,6 @@ class Product(SQLModel, table=True):
     material: str
     dog_size: DogSize
     image_url: str | None = None
-    model_url: str | None = None
 
 
 class Order(SQLModel, table=True):

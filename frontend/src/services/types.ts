@@ -21,7 +21,6 @@ export interface Product {
   material: string
   dog_size: DogSize
   image_url: string | null
-  model_url: string | null
 }
 
 export interface OrderItem {
