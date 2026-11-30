@@ -18,15 +18,12 @@ class ProductRepository(Repository[Product]):
         return self.session.exec(select(Product).where(Product.slug == slug)).first()
 
     def lock_by_ids(self, product_ids: Collection[int]) -> list[Product]:
-        """Productos con esos ids, bloqueados (`SELECT … FOR UPDATE`) hasta el fin de la transacción.
-
-        Dos compras simultáneas de la última unidad se serializan: la segunda lee el
-        stock ya descontado. El orden por id evita interbloqueos entre transacciones.
-        """
+        """Productos con esos ids, bloqueados (`SELECT … FOR UPDATE`) hasta el fin de la transacción. """
         statement = (
             select(Product)
             .where(col(Product.id).in_(product_ids))
             .order_by(col(Product.id))
             .with_for_update()
+            .execution_options(populate_existing=True) # `populate_existing` refresca los productos que la sesión ya tuviera cargados."
         )
         return list(self.session.exec(statement).all())

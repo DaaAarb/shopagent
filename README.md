@@ -4,7 +4,7 @@
 
 Agente de atención al cliente para **Loba Toys**, una tienda online ficticia de juguetes para perros, que no solo responde: **ejecuta acciones reales** (consultar y cancelar pedidos, cambiar direcciones, abrir tickets) mediante *tool use*, con las reglas de negocio blindadas en el backend.
 
-*Última actualización: 25-nov-2026*
+*Última actualización: 30-nov-2026*
 
 ## La idea
 
@@ -26,6 +26,7 @@ El reto no es que el LLM llame a funciones, sino hacerlo **de forma segura**: un
 - Pedidos con líneas y precio copiado en el momento de la compra (importes en céntimos).
 - **Máquina de estados** explícita: `pending → paid → shipped → delivered`, y `cancelled` solo desde `pending` o `paid`.
 - ***Checkout*** simulado en una única transacción: descuenta stock con bloqueo de filas y lo repone al cancelar.
+- **Seguro ante peticiones simultáneas:** toda modificación de un pedido bloquea su fila, así que no se puede cancelar dos veces ni pagar un pedido que se está cancelando.
 - Login con contraseña y **sesión en cookie httpOnly**; registro de nuevos clientes.
 - API REST con errores traducidos a HTTP en un único sitio (404 / 409 / 422) y endpoints de demo para avanzar el estado de un pedido.
 
@@ -48,7 +49,7 @@ El reto no es que el LLM llame a funciones, sino hacerlo **de forma segura**: un
 - **Adaptada a móvil:** en pantallas estrechas el chat pasa debajo de la tienda.
 
 ### Calidad
-- **182 tests** con pytest (servicios, API, autenticación, herramientas y bucle del agente). Los tests usan un LLM falso: no gastan llamadas reales.
+- **185 tests** con pytest (servicios, API, autenticación, concurrencia con dos conexiones reales, herramientas y bucle del agente). Los tests usan un LLM falso: no gastan llamadas reales.
 - PostgreSQL en todos los entornos (también en los tests) y migraciones con Alembic.
 - **Integración continua** con GitHub Actions: en cada *pull request* se ejecutan lint (ruff) y tests del backend contra PostgreSQL y Redis reales, y lint y *build* (con comprobación de tipos) del frontend.
 
