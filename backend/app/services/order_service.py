@@ -76,12 +76,15 @@ class OrderService:
 
     def cancel_order(self, user_id: int, order_id: int) -> OrderRead:
         with self.uow:
-            order = self._get_owned(user_id, order_id)
+            order = self._get_owned(user_id, order_id, for_update=True)
             self._check_transition(order, OrderStatus.CANCELLED, "cancelar")
 
             # Reposición de stock y cancelación en la misma transacción.
+            quantities: dict[int, int] = {}
             for item in order.items:
-                item.product.stock += item.quantity
+                quantities[item.product_id] = quantities.get(item.product_id, 0) + item.quantity
+            for product in self.uow.products.lock_by_ids(list(quantities)):
+                product.stock += quantities[product.id]
             order.status = OrderStatus.CANCELLED
 
             self.uow.commit()
@@ -89,7 +92,7 @@ class OrderService:
 
     def change_address(self, user_id: int, order_id: int, new_address: str) -> OrderRead:
         with self.uow:
-            order = self._get_owned(user_id, order_id)
+            order = self._get_owned(user_id, order_id, for_update=True)
             if order.status not in self.ADDRESS_CHANGEABLE_STATES:
                 raise InvalidOrderState(order_id, order.status, "cambiar la dirección de")
 
@@ -113,8 +116,10 @@ class OrderService:
 
     # --- Auxiliares --------------------------------------------------------------
 
-    def _get_owned(self, user_id: int, order_id: int) -> Order:
-        order = self.uow.orders.get(order_id)
+    def _get_owned(self, user_id: int, order_id: int, *, for_update: bool = False) -> Order:
+        """`for_update=True` en toda operación que modifica el pedido (bloqueo de fila)."""
+        repo = self.uow.orders
+        order = repo.get_for_update(order_id) if for_update else repo.get(order_id)
         # Inexistente y ajeno dan el mismo error: no se revela que el pedido existe.
         if order is None or order.user_id != user_id:
             raise OrderNotFound(order_id)
@@ -124,7 +129,7 @@ class OrderService:
         self, user_id: int, order_id: int, new_status: OrderStatus, action: str
     ) -> OrderRead:
         with self.uow:
-            order = self._get_owned(user_id, order_id)
+            order = self._get_owned(user_id, order_id, for_update=True)
             self._check_transition(order, new_status, action)
 
             order.status = new_status
