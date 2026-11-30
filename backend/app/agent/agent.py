@@ -121,6 +121,11 @@ class Agent:
             if not validated.is_destructive:
                 results.append(self.tools.run(user_id, validated))
             elif pending is None:
+                # Pedido ajeno, inexistente o en un estado que no lo permite: el error
+                # vuelve al modelo y no se pide confirmación de algo imposible.
+                if (error := self.tools.precheck(user_id, validated)) is not None:
+                    results.append(error)
+                    continue
                 pending = PendingAction(
                     id=uuid.uuid4().hex,
                     tool_call=call,

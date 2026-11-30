@@ -24,6 +24,6 @@ class ProductRepository(Repository[Product]):
             .where(col(Product.id).in_(product_ids))
             .order_by(col(Product.id))
             .with_for_update()
-            .execution_options(populate_existing=True) # `populate_existing` refresca los productos que la sesión ya tuviera cargados."
+            .execution_options(populate_existing=True)  # refresca los productos que la sesión ya tuviera cargados
         )
         return list(self.session.exec(statement).all())

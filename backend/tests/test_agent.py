@@ -185,6 +185,47 @@ def test_business_rules_are_rechecked_on_confirmation(
     assert order_service.get_order(alice.id, order.id).status == OrderStatus.SHIPPED
 
 
+@pytest.mark.parametrize("owner", ["bob", "nobody"])
+def test_no_confirmation_is_asked_for_foreign_or_missing_orders(
+    make_agent, alice, bob, make_order, store, owner
+):
+    """Antes de preguntar "¿Lo confirmas?" se comprueba el pedido; el error vuelve al
+    modelo igual que en get_order (ajeno e inexistente son indistinguibles)."""
+    order_id = make_order(bob).id if owner == "bob" else 9999
+    agent, llm = make_agent(calls("cancel_order", order_id=order_id), says("No lo encuentro."))
+
+    reply = agent.chat(alice.id, f"Cancela el pedido {order_id}")
+
+    assert reply.pending_action is None
+    assert reply.reply == "No lo encuentro."
+    assert store.get_pending(alice.id) is None
+    assert llm.received[1][-1].tool_results[0].content == {
+        "error": f"Pedido {order_id} no encontrado."
+    }
+
+
+@pytest.mark.parametrize(
+    ("tool", "arguments"),
+    [
+        ("cancel_order", {}),
+        ("change_address", {"new_address": "Calle Sol 3, Valencia"}),
+    ],
+)
+def test_no_confirmation_is_asked_when_the_state_does_not_allow_it(
+    make_agent, alice, make_order, order_service, tool, arguments
+):
+    order = make_order(alice, status=OrderStatus.SHIPPED)
+    agent, llm = make_agent(
+        calls(tool, order_id=order.id, **arguments), says("Ya está enviado, no se puede.")
+    )
+
+    reply = agent.chat(alice.id, "Hazlo")
+
+    assert reply.pending_action is None
+    assert "No se puede" in llm.received[1][-1].tool_results[0].content["error"]
+    assert order_service.get_order(alice.id, order.id).status == OrderStatus.SHIPPED
+
+
 def test_only_one_destructive_action_per_turn(make_agent, alice, make_order):
     first, second = make_order(alice), make_order(alice)
     agent, _ = make_agent(

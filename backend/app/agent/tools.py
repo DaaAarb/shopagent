@@ -71,6 +71,13 @@ class AgentTool:
     run: Callable[[ToolServices, int, Any], dict[str, Any]]
     # Si existe, la herramienta es destructiva y requiere confirmación.
     confirmation: Callable[[Any], str] | None = None
+    # Comprobación de solo lectura antes de pedir confirmación (lanza ShopError si
+    # la acción es imposible). Obligatoria en las destructivas.
+    precheck: Callable[[ToolServices, int, Any], None] | None = None
+
+    def __post_init__(self) -> None:
+        if self.is_destructive and self.precheck is None:
+            raise ValueError(f"La herramienta destructiva '{self.name}' necesita un precheck.")
 
     @property
     def is_destructive(self) -> bool:
@@ -107,6 +114,7 @@ TOOLS: dict[str, AgentTool] = {
             args_model=OrderArgs,
             run=lambda s, user_id, a: _dump(s.orders.cancel_order(user_id, a.order_id)),
             confirmation=lambda a: f"Cancelar el pedido {a.order_id}",
+            precheck=lambda s, user_id, a: s.orders.ensure_can_cancel(user_id, a.order_id),
         ),
         AgentTool(
             name="change_address",
@@ -120,6 +128,9 @@ TOOLS: dict[str, AgentTool] = {
             ),
             confirmation=lambda a: (
                 f"Cambiar la dirección del pedido {a.order_id} a «{a.new_address}»"
+            ),
+            precheck=lambda s, user_id, a: s.orders.ensure_can_change_address(
+                user_id, a.order_id
             ),
         ),
         AgentTool(
@@ -182,6 +193,16 @@ class ToolBox:
             )
             raise InvalidToolCall(f"Argumentos inválidos para '{call.name}': {problems}") from exc
         return ValidatedCall(tool=tool, args=args)
+
+    def precheck(self, user_id: int, call: ValidatedCall) -> ToolResult | None:
+        """None si la acción es posible; si no, el error como resultado para el modelo."""
+        if call.tool.precheck is None:
+            return None
+        try:
+            call.tool.precheck(self.services, user_id, call.args)
+        except ShopError as exc:
+            return ToolResult(name=call.tool.name, content={"error": str(exc)})
+        return None
 
     def run(self, user_id: int, call: ValidatedCall) -> ToolResult:
         """Ejecuta la herramienta; los errores de negocio se devuelven como resultado para el modelo."""

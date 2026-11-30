@@ -3,7 +3,7 @@
 import pytest
 
 from app.agent.llm import ToolCall
-from app.agent.tools import InvalidToolCall, ToolBox, ToolServices
+from app.agent.tools import AgentTool, InvalidToolCall, NoArgs, ToolBox, ToolServices
 from app.models import OrderStatus
 from app.services import TicketService
 
@@ -148,3 +148,43 @@ def test_open_ticket_creates_a_ticket(toolbox, alice, make_order):
 
     assert result.content["subject"] == "Pelota rota"
     assert result.content["order_id"] == order.id
+
+
+# --- Comprobación previa de las destructivas -------------------------------------------
+
+
+def test_destructive_tool_without_precheck_is_rejected_at_definition():
+    with pytest.raises(ValueError, match="necesita un precheck"):
+        AgentTool(
+            name="borrar_todo",
+            description="-",
+            args_model=NoArgs,
+            run=lambda s, user_id, a: {},
+            confirmation=lambda a: "Borrar todo",
+        )
+
+
+def test_precheck_passes_for_a_possible_action(toolbox, alice, make_order):
+    order = make_order(alice, status=OrderStatus.PAID)
+
+    assert toolbox.precheck(alice.id, toolbox.validate(call("cancel_order", order_id=order.id))) is None
+
+
+def test_precheck_returns_state_error_without_changing_anything(
+    toolbox, alice, make_order, order_service
+):
+    order = make_order(alice, status=OrderStatus.SHIPPED)
+    validated = toolbox.validate(call("change_address", order_id=order.id, new_address="Calle Sol 3"))
+
+    result = toolbox.precheck(alice.id, validated)
+
+    assert "No se puede cambiar la dirección" in result.content["error"]
+    assert order_service.get_order(alice.id, order.id).shipping_address != "Calle Sol 3"
+
+
+def test_precheck_hides_other_users_orders(toolbox, alice, bob, make_order):
+    bobs_order = make_order(bob)
+
+    result = toolbox.precheck(alice.id, toolbox.validate(call("cancel_order", order_id=bobs_order.id)))
+
+    assert result.content == {"error": f"Pedido {bobs_order.id} no encontrado."}
