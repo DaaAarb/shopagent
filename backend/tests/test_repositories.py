@@ -95,3 +95,22 @@ def test_lock_by_ids_uses_select_for_update(uow, make_product):
     uow.products.lock_by_ids([product.id])
 
     assert any("FOR UPDATE" in sql for sql in statements)
+
+
+def test_order_get_for_update_uses_select_for_update(uow, alice, make_order):
+    order = make_order(alice)
+    statements: list[str] = []
+
+    connection = uow.session.connection()
+    event.listen(
+        connection, "before_cursor_execute",
+        lambda conn, cursor, sql, *args: statements.append(sql),
+    )
+    found = uow.orders.get_for_update(order.id)
+
+    assert found is not None and found.id == order.id
+    assert any("FOR UPDATE" in sql for sql in statements)
+
+
+def test_order_get_for_update_missing_returns_none(uow):
+    assert uow.orders.get_for_update(9999) is None
