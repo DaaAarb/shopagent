@@ -49,7 +49,7 @@ El reto no es que el LLM llame a funciones, sino hacerlo **de forma segura**: un
 - **Adaptada a móvil:** en pantallas estrechas el chat pasa debajo de la tienda.
 
 ### Calidad
-- **185 tests** con pytest (servicios, API, autenticación, concurrencia con dos conexiones reales, herramientas y bucle del agente). Los tests usan un LLM falso: no gastan llamadas reales.
+- **202 tests** con pytest (servicios, API, autenticación, concurrencia con dos conexiones reales, herramientas y bucle del agente). Los tests usan un LLM falso: no gastan llamadas reales.
 - PostgreSQL en todos los entornos (también en los tests) y migraciones con Alembic.
 - **Integración continua** con GitHub Actions: en cada *pull request* se ejecutan lint (ruff) y tests del backend contra PostgreSQL y Redis reales, y lint y *build* (con comprobación de tipos) del frontend.
 
@@ -65,7 +65,7 @@ flowchart TD
     RP --> DB[(PostgreSQL)]
 ```
 
-**Flujo de una acción destructiva:** el usuario pide "cancela el pedido 5" → el LLM propone `cancel_order(5)` → el backend valida los argumentos y comprueba que el pedido es del usuario → como es destructiva, la guarda como pendiente y pide confirmación → solo si el usuario acepta, el servicio la ejecuta en una transacción.
+**Flujo de una acción destructiva:** el usuario pide "cancela el pedido 5" → el LLM propone `cancel_order(5)` → el backend valida los argumentos y comprueba que el pedido es del usuario y que su estado lo permite → como es destructiva, la guarda como pendiente y pide confirmación → solo si el usuario acepta, el servicio la ejecuta en una transacción.
 
 ### Stack
 
