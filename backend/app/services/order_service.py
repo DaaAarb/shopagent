@@ -77,7 +77,7 @@ class OrderService:
     def cancel_order(self, user_id: int, order_id: int) -> OrderRead:
         with self.uow:
             order = self._get_owned(user_id, order_id, for_update=True)
-            self._check_transition(order, OrderStatus.CANCELLED, "cancelar")
+            self._check_can_cancel(order)
 
             # Reposición de stock y cancelación en la misma transacción.
             quantities: dict[int, int] = {}
@@ -93,8 +93,7 @@ class OrderService:
     def change_address(self, user_id: int, order_id: int, new_address: str) -> OrderRead:
         with self.uow:
             order = self._get_owned(user_id, order_id, for_update=True)
-            if order.status not in self.ADDRESS_CHANGEABLE_STATES:
-                raise InvalidOrderState(order_id, order.status, "cambiar la dirección de")
+            self._check_can_change_address(order)
 
             address = new_address.strip()
             if not address:
@@ -103,6 +102,14 @@ class OrderService:
             order.shipping_address = address
             self.uow.commit()
             return OrderRead.from_entity(order)
+
+    # Comprobaciones de solo lectura: el agente las usa antes de pedir confirmación,
+    # para no preguntar por algo imposible. La operación real las repite con bloqueo.
+    def ensure_can_cancel(self, user_id: int, order_id: int) -> None:
+        self._check_can_cancel(self._get_owned(user_id, order_id))
+
+    def ensure_can_change_address(self, user_id: int, order_id: int) -> None:
+        self._check_can_change_address(self._get_owned(user_id, order_id))
 
     # Avance de estados para los endpoints de demo (simulan pago y logística).
     def pay_order(self, user_id: int, order_id: int) -> OrderRead:
@@ -139,3 +146,10 @@ class OrderService:
     def _check_transition(self, order: Order, new_status: OrderStatus, action: str) -> None:
         if new_status not in self.TRANSITIONS[order.status]:
             raise InvalidOrderState(order.id, order.status, action)
+
+    def _check_can_cancel(self, order: Order) -> None:
+        self._check_transition(order, OrderStatus.CANCELLED, "cancelar")
+
+    def _check_can_change_address(self, order: Order) -> None:
+        if order.status not in self.ADDRESS_CHANGEABLE_STATES:
+            raise InvalidOrderState(order.id, order.status, "cambiar la dirección de")
