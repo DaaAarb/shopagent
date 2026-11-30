@@ -16,7 +16,7 @@ class OrderRepository(Repository[Order]):
             select(Order)
             .where(Order.id == order_id)
             .with_for_update()
-            .execution_options(populate_existing=True) # `populate_existing` refresca los productos que la sesión ya tuviera cargados."
+            .execution_options(populate_existing=True)  # refresca el pedido si la sesión ya lo tenía cargado
         )
         return self.session.exec(statement).first()
 
