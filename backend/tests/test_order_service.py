@@ -141,3 +141,43 @@ def test_service_returns_dtos_not_orm_entities(order_service, alice, make_order)
     assert isinstance(order_service.get_order(alice.id, order.id), OrderRead)
     assert all(isinstance(o, OrderRead) for o in order_service.list_orders(alice.id))
     assert isinstance(order_service.cancel_order(alice.id, order.id), OrderRead)
+
+
+# --- ensure_can_*: comprobaciones de solo lectura (antes de pedir confirmación) ------
+
+
+@pytest.mark.parametrize("status", [OrderStatus.PENDING, OrderStatus.PAID])
+def test_ensure_can_cancel_passes_and_changes_nothing(order_service, alice, make_order, status):
+    order = make_order(alice, status=status)
+
+    order_service.ensure_can_cancel(alice.id, order.id)
+
+    assert order_service.get_order(alice.id, order.id).status == status
+
+
+@pytest.mark.parametrize(
+    "status", [OrderStatus.SHIPPED, OrderStatus.DELIVERED, OrderStatus.CANCELLED]
+)
+def test_ensure_can_cancel_rejects_same_states_as_cancel(order_service, alice, make_order, status):
+    order = make_order(alice, status=status)
+
+    with pytest.raises(InvalidOrderState):
+        order_service.ensure_can_cancel(alice.id, order.id)
+
+
+@pytest.mark.parametrize("status", [OrderStatus.SHIPPED, OrderStatus.DELIVERED])
+def test_ensure_can_change_address_rejects_after_shipping(
+    order_service, alice, make_order, status
+):
+    order = make_order(alice, status=status)
+
+    with pytest.raises(InvalidOrderState):
+        order_service.ensure_can_change_address(alice.id, order.id)
+
+
+@pytest.mark.parametrize("check", ["ensure_can_cancel", "ensure_can_change_address"])
+def test_ensure_checks_ownership(order_service, alice, bob, make_order, check):
+    bobs_order = make_order(bob)
+
+    with pytest.raises(OrderNotFound):
+        getattr(order_service, check)(alice.id, bobs_order.id)
