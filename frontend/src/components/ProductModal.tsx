@@ -56,6 +56,7 @@ export function ProductModal({ product, onClose, onAdded }: Props) {
   function add() {
     cart.add(product)
     onAdded(product)
+    onClose()
   }
 
   return (
@@ -81,9 +82,6 @@ export function ProductModal({ product, onClose, onAdded }: Props) {
           </li>
           <li>
             <span className="muted">Recomendado para</span> {DOG_SIZE_LABELS[product.dog_size]}
-          </li>
-          <li>
-            <span className="muted">Disponibles</span> {product.stock}
           </li>
         </ul>
         <div className="product-footer">

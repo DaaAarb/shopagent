@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './App.css'
 import { Cart } from './components/Cart'
 import { Catalog } from './components/Catalog'
@@ -9,6 +9,8 @@ import { Orders } from './components/Orders'
 import { CartProvider } from './context/CartProvider'
 import { useAuth } from './hooks/useAuth'
 import type { Order, Product } from './services/types'
+
+const NOTICE_MS = 3000
 
 /** Decide qué se ve según la sesión: cargando, login o la tienda. */
 export default function App() {
@@ -28,12 +30,19 @@ export default function App() {
 function Shop() {
   const [view, setView] = useState<View>('catalog')
   const [ordersVersion, setOrdersVersion] = useState(0)
-  const [notice, setNotice] = useState<string | null>(null)
+  const [notice, setNotice] = useState<{ text: string } | null>(null)
   const refreshOrders = () => setOrdersVersion((v) => v + 1)
+
+  // Es un objeto y no un texto para que repetir el mismo aviso reinicie la cuenta.
+  useEffect(() => {
+    if (!notice) return
+    const timer = setTimeout(() => setNotice(null), NOTICE_MS)
+    return () => clearTimeout(timer)
+  }, [notice])
 
   function ordered(order: Order) {
     refreshOrders()
-    setNotice(`Pedido #${order.id} creado`)
+    setNotice({ text: `Pedido #${order.id} creado` })
     setView('orders')
   }
 
@@ -43,13 +52,13 @@ function Shop() {
 
       {notice && (
         <div className="notice" role="status" onClick={() => setNotice(null)}>
-          {notice}
+          {notice.text}
         </div>
       )}
 
       <main>
         {view === 'catalog' && (
-          <Catalog onAdded={(p: Product) => setNotice(`${p.name} añadido al carrito`)} />
+          <Catalog onAdded={(p: Product) => setNotice({ text: `${p.name} añadido al carrito` })} />
         )}
         {view === 'cart' && <Cart onOrdered={ordered} />}
         {view === 'orders' && <Orders refreshKey={ordersVersion} />}
