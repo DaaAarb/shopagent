@@ -1,5 +1,6 @@
 import type { Product } from '../services/types'
-import { CATEGORY_LABELS, formatPrice } from '../utils/format'
+import { formatPrice } from '../utils/format'
+import { ProductImage } from './ProductImage'
 import { StockBadge } from './StockBadge'
 
 interface Props {
@@ -10,9 +11,7 @@ interface Props {
 export function ProductCard({ product, onOpen }: Props) {
   return (
     <article className="card product">
-      <div className={`product-image cat-${product.category}`} aria-hidden>
-        {CATEGORY_LABELS[product.category]}
-      </div>
+      <ProductImage product={product} />
       <h3>
         <button type="button" className="product-open" onClick={onOpen}>
           {product.name}

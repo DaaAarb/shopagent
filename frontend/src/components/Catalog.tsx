@@ -21,7 +21,10 @@ export function Catalog({ onAdded }: Props) {
   if (loading) return <p className="muted">Cargando catálogo…</p>
   if (error) return <p className="error">{error}</p>
 
-  const visible = (products ?? []).filter((p) => category === null || p.category === category)
+  const all = products ?? []
+  const visible = all.filter((p) => category === null || p.category === category)
+  // Solo se ofrecen filtros que devuelven algo.
+  const categories = CATEGORIES.filter((c) => all.some((p) => p.category === c))
 
   return (
     <section>
@@ -29,7 +32,7 @@ export function Catalog({ onAdded }: Props) {
         <button className={category === null ? 'chip active' : 'chip'} onClick={() => setCategory(null)}>
           Todo
         </button>
-        {CATEGORIES.map((c) => (
+        {categories.map((c) => (
           <button key={c} className={category === c ? 'chip active' : 'chip'} onClick={() => setCategory(c)}>
             {CATEGORY_LABELS[c]}
           </button>

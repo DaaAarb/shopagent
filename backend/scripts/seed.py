@@ -44,8 +44,8 @@ ORDERS: dict[str, list[tuple[str, list[tuple[str, int]]]]] = {
     "marcos@example.com": [
         ("shipped", [("cuerda-tira-y-afloja", 2)]),
         ("cancelled", [("erizo-crujiente", 1)]),
-        # Agota el stock del Cubo Premios.
-        ("delivered", [("cubo-premios", 2)]),
+        # Agota el stock de la Estrella Marina.
+        ("delivered", [("estrella-marina", 2)]),
     ],
     "sofia@example.com": [
         ("pending", [("aro-mordisquitos", 1), ("erizo-crujiente", 1)]),
