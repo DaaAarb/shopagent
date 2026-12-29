@@ -4,7 +4,7 @@
 
 Agente de atención al cliente para **Loba Toys**, una tienda online ficticia de juguetes para perros, que no solo responde: **ejecuta acciones reales** (consultar y cancelar pedidos, cambiar direcciones, abrir tickets) mediante *tool use*, con las reglas de negocio blindadas en el backend.
 
-*Última actualización: 30-nov-2026*
+*Última actualización: 29-dic-2026*
 
 ## La idea
 
@@ -49,7 +49,7 @@ El reto no es que el LLM llame a funciones, sino hacerlo **de forma segura**: un
 - **Adaptada a móvil:** en pantallas estrechas el chat pasa debajo de la tienda.
 
 ### Calidad
-- **202 tests** con pytest (servicios, API, autenticación, concurrencia con dos conexiones reales, herramientas y bucle del agente). Los tests usan un LLM falso: no gastan llamadas reales.
+- **203 tests** con pytest (servicios, API, autenticación, concurrencia con dos conexiones reales, herramientas y bucle del agente). Los tests usan un LLM falso: no gastan llamadas reales.
 - PostgreSQL en todos los entornos (también en los tests) y migraciones con Alembic.
 - **Integración continua** con GitHub Actions: en cada *pull request* se ejecutan lint (ruff) y tests del backend contra PostgreSQL y Redis reales, y lint y *build* (con comprobación de tipos) del frontend.
 

@@ -3,7 +3,14 @@
 import pytest
 
 from app.agent.llm import ToolCall
-from app.agent.tools import AgentTool, InvalidToolCall, NoArgs, ToolBox, ToolServices
+from app.agent.tools import (
+    TOOLS,
+    DestructiveTool,
+    InvalidToolCall,
+    NoArgs,
+    ToolBox,
+    ToolServices,
+)
 from app.models import OrderStatus
 from app.services import TicketService
 
@@ -153,15 +160,29 @@ def test_open_ticket_creates_a_ticket(toolbox, alice, make_order):
 # --- Comprobación previa de las destructivas -------------------------------------------
 
 
-def test_destructive_tool_without_precheck_is_rejected_at_definition():
-    with pytest.raises(ValueError, match="necesita un precheck"):
-        AgentTool(
-            name="borrar_todo",
-            description="-",
-            args_model=NoArgs,
-            run=lambda s, user_id, a: {},
-            confirmation=lambda a: "Borrar todo",
-        )
+def test_registry_exposes_exactly_the_five_tools():
+    assert set(TOOLS) == {
+        "get_order", "list_orders", "cancel_order", "change_address", "open_ticket"
+    }
+    assert all(name == tool.name for name, tool in TOOLS.items())
+
+
+def test_destructive_tool_without_precheck_cannot_be_created():
+    """El contrato lo impone el lenguaje: una destructiva sin `precheck` no se instancia."""
+
+    class DeleteEverything(DestructiveTool):
+        name = "delete_everything"
+        description = "-"
+        args_model = NoArgs
+
+        def confirmation(self, args: NoArgs) -> str:
+            return "Borrar todo"
+
+        def run(self, s, user_id: int, args: NoArgs) -> dict:
+            return {}
+
+    with pytest.raises(TypeError, match="precheck"):
+        DeleteEverything()
 
 
 def test_precheck_passes_for_a_possible_action(toolbox, alice, make_order):
