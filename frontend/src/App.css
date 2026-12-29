@@ -2,165 +2,179 @@
 
 /* --- Login --- */
 .auth-page { min-height: 100vh; display: grid; place-items: center; padding: 2rem 1rem; }
-.auth-card { width: min(400px, 100%); padding: 1.75rem; display: flex; flex-direction: column; gap: 0.75rem; text-align: center; }
+.auth-card { width: min(400px, 100%); padding: 2rem; display: flex; flex-direction: column; gap: 0.75rem; text-align: center; }
 .auth-logo { width: 56px; margin: 0 auto; }
-.auth-card h1 { font-size: 2.25rem; }
-.auth-form { display: grid; gap: 0.85rem; text-align: left; padding-bottom: 0.4rem; }
+.auth-card h1 { font-size: 2rem; }
+.auth-form { display: grid; gap: 0.85rem; text-align: left; }
 .auth-form label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 600; }
-.demo-users { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; border-top: 2px dashed var(--rule); padding-top: 1rem; margin-top: 0.5rem; }
+.auth-form input { font-weight: 400; }
+.demo-users { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; border-top: 1px solid var(--rule); padding-top: 1rem; margin-top: 0.5rem; }
 .demo-users p { width: 100%; }
 
-/* --- Estructura: tienda a la izquierda, chat fijo a la derecha --- */
+/* --- Estructura: barra a todo el ancho, tienda a la izquierda y chat fijo a la derecha --- */
 .layout {
   display: grid;
-  grid-template-columns: 1fr 380px;
-  grid-template-rows: auto auto 1fr;
-  grid-template-areas: 'top chat' 'notice chat' 'main chat';
+  grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: 'top top' 'main chat';
   height: 100vh;
 }
-/* Banda de tinta con texto de papel; el foco usa lima, que contrasta con la tinta. */
+/* Barra de tinta; el foco usa un azul claro, que contrasta con ella. */
 .topbar {
   grid-area: top;
   display: flex;
   align-items: center;
-  gap: 1.5rem;
-  padding: 0.75rem 1.5rem;
+  gap: 2rem;
+  min-height: 72px;
+  padding: 0 2rem;
   background: var(--ink);
-  color: var(--paper);
+  color: var(--on-ink);
 }
-.topbar :focus-visible { outline-color: var(--accent-2); }
-.topbar button { color: var(--paper); box-shadow: none; }
-.topbar button:hover:not(:disabled) { background: var(--ink-2); }
-.brand { display: flex; align-items: center; gap: 0.5rem; font-size: 1.4rem; }
-.brand img { width: 30px; }
+.topbar :focus-visible { outline-color: var(--accent-on-ink); }
+.topbar button, .topbar button:hover:not(:disabled) { background: none; color: var(--on-ink-muted); }
+.topbar button:hover:not(:disabled) { color: var(--on-ink); }
+.brand { display: flex; align-items: center; gap: 0.6rem; font-size: 1.35rem; white-space: nowrap; }
+.brand img { width: 34px; }
 .topbar nav { display: flex; gap: 0.25rem; flex: 1; }
-.tab { box-shadow: none; }
-.topbar .tab.active, .topbar .tab.active:hover:not(:disabled) { background: var(--paper); color: var(--ink); }
-.count { margin-left: 0.4rem; background: var(--accent-2); color: var(--ink); border-radius: var(--radius-pill); padding: 0 0.5rem; font-size: 0.8rem; font-weight: 700; }
+/* La pestaña activa se marca con una línea azul inferior. */
+.tab { border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 0.4rem 0.9rem; font-weight: 500; white-space: nowrap; }
+.topbar .tab.active { color: var(--on-ink); border-bottom-color: var(--accent); font-weight: 600; }
+.count { margin-left: 0.4rem; background: var(--accent); color: var(--on-accent); border-radius: var(--radius-pill); padding: 0.1rem 0.5rem; font-size: 0.8rem; font-weight: 700; }
 .session { display: flex; align-items: center; gap: 0.75rem; }
-.topbar button.link:hover:not(:disabled) { background: none; text-decoration-color: var(--accent-2); }
+/* Notificación flotante: no ocupa sitio, así que la página no salta al aparecer ni al irse. */
 .notice {
-  grid-area: notice;
-  margin: 1rem 1.5rem 0;
-  padding: 0.6rem 1.2rem;
-  background: var(--accent-2);
-  color: var(--ink);
+  position: fixed;
+  top: 88px;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 20;
+  max-width: calc(100vw - 2rem);
+  padding: 0.7rem 1.25rem;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  box-shadow: var(--shadow-float);
+  font-size: 0.925rem;
   font-weight: 600;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   cursor: pointer;
 }
-main { grid-area: main; overflow-y: auto; padding: 1.5rem; }
+main { grid-area: main; overflow-y: auto; padding: 2rem; }
 
 /* --- Catálogo --- */
-.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.75rem 1.5rem; padding-right: 0.5rem; }
-/* Cada tarjeta se inclina un poco, en sentidos alternos; al pasar el ratón sube y se endereza. */
-.product { position: relative; cursor: pointer; rotate: var(--tilt, 0deg); transition: translate var(--dur-micro) var(--ease-out), rotate var(--dur-micro) var(--ease-out); }
-.product:nth-child(odd) { --tilt: -1deg; }
-.product:nth-child(even) { --tilt: 1deg; }
-.product:hover { translate: 0 -2px; rotate: 0deg; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-bottom: 1.25rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--rule); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.25rem; }
+.product { position: relative; display: flex; flex-direction: column; overflow: hidden; cursor: pointer; transition: border-color var(--dur-micro); }
+.product:hover { border-color: var(--accent); }
+.product h3 { padding: 1rem 1rem 0; font-family: var(--font-body); font-size: 1rem; font-weight: 600; letter-spacing: 0; line-height: 1.4; }
 /* El ::after del botón del título cubre la tarjeta: toda ella es clicable. */
 .product-open { all: unset; cursor: pointer; }
-.product-open::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-card); }
+.product-open::after { content: ''; position: absolute; inset: 0; }
 .product-open:focus-visible { outline: none; }
-.product:has(.product-open:focus-visible) { outline: 3px solid var(--accent); outline-offset: 4px; }
+.product:has(.product-open:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-/* Bloque de color por categoría en el hueco de la imagen del producto. */
+/* Imagen del producto o, si falta, bloque azul suave con la categoría. */
 .product-image {
   display: grid;
   place-items: center;
+  width: 100%;
+  object-fit: cover;
   aspect-ratio: 4 / 3;
   padding: 0.5rem;
-  background: var(--paper-2);
-  color: var(--ink);
-  border-radius: calc(var(--radius-card) - 6px);
-  margin-bottom: 0.75rem;
+  background: var(--accent-soft);
+  color: var(--accent);
   font-family: var(--font-display);
-  font-size: 1.5rem;
-  line-height: 1;
+  font-size: 1.25rem;
+  font-weight: 700;
   text-align: center;
-  text-wrap: balance;
-  overflow-wrap: break-word;
-  min-width: 0;
 }
-.product-image.large { font-size: 2.75rem; aspect-ratio: 16 / 9; }
-.product-image.cat-balls { background: var(--accent); color: var(--on-accent); }
-.product-image.cat-chew { background: var(--accent-2); color: var(--ink); }
-.product-image.cat-rope { background: var(--ink); color: var(--paper); }
-.product-image.cat-plush { background: var(--paper-2); color: var(--ink); }
-.product-image.cat-interactive { background: var(--accent-deep); color: var(--on-accent); }
+img.product-image { padding: 0; }
+.product-image.large { font-size: 2rem; aspect-ratio: 3 / 2; border-radius: var(--radius-control); margin-bottom: 1.25rem; }
 .product-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem; gap: 1rem; }
-.product { display: flex; flex-direction: column; }
-.product > .product-footer { margin-top: auto; padding-top: 0.75rem; }
-.price { font-family: var(--font-display); font-size: 1.4rem; }
-.badge { font-size: 0.78rem; font-weight: 700; padding: 0.1rem 0.6rem; border-radius: var(--radius-pill); }
-.badge.ok { background: var(--accent-2); color: var(--ink); }
-.badge.warn { background: var(--accent); color: var(--on-accent); }
-.badge.danger { background: var(--ink); color: var(--paper); }
+.product > .product-footer { margin-top: auto; padding: 0.75rem 1rem 1rem; }
+.price { font-size: 1.2rem; font-weight: 700; white-space: nowrap; }
+
+/* Etiquetas de stock y de estado: píldoras rellenas o solo con borde. */
+.badge, .status { font-size: 0.78rem; font-weight: 600; padding: 0.2rem 0.7rem; border: 1px solid; border-radius: var(--radius-pill); white-space: nowrap; }
+.badge.ok { background: var(--surface); color: var(--accent); }
+.badge.warn { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.badge.danger { background: var(--surface); color: var(--muted); }
 
 .backdrop { position: fixed; inset: 0; background: var(--scrim); display: grid; place-items: center; z-index: 10; padding: 1rem; }
-.modal { position: relative; background: var(--paper-3); border: 6px solid var(--white); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: 1.25rem; width: min(520px, 100%); max-height: 90vh; overflow-y: auto; }
+.modal { position: relative; background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow-float); padding: 1.5rem; width: min(520px, 100%); max-height: 90vh; overflow-y: auto; }
 .modal:focus-visible { outline: none; } /* foco programático al abrir */
-.modal h2 { font-size: 1.75rem; margin-bottom: 0.5rem; }
-.close { position: absolute; top: 0.5rem; right: 0.5rem; background: var(--paper-3); font-size: 1.4rem; line-height: 1; min-width: 2.75rem; min-height: 2.75rem; padding: 0; }
-.specs { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.3rem; }
+.modal h2 { font-size: 1.6rem; margin-bottom: 0.5rem; }
+.close { position: absolute; top: 2rem; right: 2rem; border-color: var(--rule); font-size: 1.4rem; line-height: 1; min-width: 44px; padding: 0; }
+.specs { list-style: none; padding: 1rem 0; margin: 1rem 0; display: grid; gap: 0.4rem; border: solid var(--rule); border-width: 1px 0; font-size: 0.925rem; }
 .specs .muted { display: inline-block; width: 150px; }
 
 /* --- Carrito y pedidos --- */
-.cart { max-width: 640px; }
-.cart table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; }
-.cart td { padding: 0.6rem 0.4rem; border-bottom: 2px dashed var(--rule); }
+.cart { max-width: 720px; }
+.cart table, .checkout { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-card); }
+.cart table { width: 100%; border-spacing: 0; margin-bottom: 1.25rem; }
+.cart td { padding: 0.75rem 0.5rem; }
+.cart td:first-child { padding-left: 1.25rem; }
+.cart td:last-child { padding-right: 1.25rem; text-align: right; }
+.cart tbody td { border-bottom: 1px solid var(--rule); }
+.cart tfoot { font-size: 1.1rem; font-weight: 600; }
 .cart input[type='number'] { width: 76px; }
-.checkout { display: grid; gap: 0.85rem; }
-.checkout label { display: grid; gap: 0.3rem; font-weight: 600; }
-.orders { display: grid; gap: 1.5rem; max-width: 640px; padding-right: 0.5rem; }
-.order header { display: flex; justify-content: space-between; align-items: center; }
-.order h3 { font-size: 1.2rem; }
-.order-meta { display: grid; gap: 0; }
-.order ul { padding: 0; list-style: none; margin: 0.75rem 0; }
-.order li { display: flex; justify-content: space-between; padding: 0.2rem 0; }
-.total { display: flex; justify-content: space-between; border-top: 2px dashed var(--rule); padding-top: 0.5rem; }
-.total strong { font-family: var(--font-display); font-weight: 400; font-size: 1.15rem; }
-.status { font-size: 0.8rem; font-weight: 700; padding: 0.15rem 0.7rem; border-radius: var(--radius-pill); background: var(--paper-2); color: var(--ink); }
-.status.paid, .status.delivered { background: var(--accent-2); color: var(--ink); }
-.status.pending { background: var(--paper-3); box-shadow: inset 0 0 0 2px var(--ink); }
-.status.shipped { background: var(--ink); color: var(--paper); }
-.status.cancelled { background: var(--danger-bg); color: var(--danger); }
+.checkout { display: grid; gap: 0.85rem; padding: 1.25rem; }
+.checkout label { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 600; }
+.checkout input { font-weight: 400; }
+.orders { display: grid; gap: 1rem; max-width: 720px; }
+.order { overflow: hidden; }
+.order header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.25rem; background: var(--surface-2); border-bottom: 1px solid var(--rule); }
+.order-meta { display: grid; padding: 1rem 1.25rem 0; }
+.order ul { padding: 0 1.25rem; list-style: none; margin: 0.75rem 0; font-size: 0.925rem; }
+.order li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.2rem 0; }
+.total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--rule); margin: 0 1.25rem; padding: 0.75rem 0 1rem; font-weight: 600; }
+.total strong { font-size: 1.15rem; }
+.order:has(.status.cancelled) .total strong { color: var(--muted); text-decoration: line-through; }
+.status { background: var(--surface); }
+.status.paid { color: var(--accent); }
+.status.shipped { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.status.delivered { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.status.cancelled { color: var(--muted); }
 
-/* --- Chat: la hoja misma, separada de la tienda por una línea discontinua --- */
-.chat { grid-area: chat; display: flex; flex-direction: column; border-left: 2px dashed var(--rule); background: var(--paper); min-height: 0; }
-.chat > header { display: flex; flex-direction: column; padding: 1rem; border-bottom: 2px dashed var(--rule); }
-.chat > header strong { font-family: var(--font-display); font-weight: 400; font-size: 1.1rem; }
-.messages { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
-.welcome { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-start; }
-.bubble { max-width: 88%; padding: 0.55rem 0.9rem; border-radius: 16px; font-size: 0.95rem; }
+/* --- Chat: columna clara, separada de la tienda por una línea fina --- */
+.chat { grid-area: chat; display: flex; flex-direction: column; border-left: 1px solid var(--rule); background: var(--surface-2); min-height: 0; }
+.chat > header { display: flex; flex-direction: column; padding: 1.1rem 1.5rem; background: var(--surface); border-bottom: 1px solid var(--rule); }
+.chat > header strong { font-family: var(--font-display); font-size: 1.1rem; }
+.messages { flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+.welcome { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-start; font-size: 0.925rem; }
+/* La esquina recta de cada burbuja apunta a quien habla. */
+.bubble { max-width: 92%; padding: 0.75rem 0.9rem; border: 1px solid var(--rule); border-radius: var(--radius-card); font-size: 0.9rem; overflow-wrap: anywhere; }
 .bubble p { margin: 0; min-height: 0.5em; }
-.bubble.user { align-self: flex-end; background: var(--accent); color: var(--on-accent); border-bottom-right-radius: 4px; }
-.bubble.assistant { align-self: flex-start; background: var(--paper-2); border-bottom-left-radius: 4px; }
-.bubble.error { align-self: center; background: var(--danger-bg); color: var(--danger); font-size: 0.85rem; }
-.typing { color: var(--muted); }
-.confirm-box { background: var(--paper-3); border: 6px solid var(--white); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: 0.75rem; margin-right: 0.4rem; }
-.row { display: flex; gap: 0.9rem; margin-top: 0.75rem; padding-bottom: 0.4rem; }
-.chat form { display: flex; gap: 0.75rem; padding: 0.9rem; border-top: 2px dashed var(--rule); }
+.bubble.user { align-self: flex-end; background: var(--accent); border-color: var(--accent); color: var(--on-accent); border-top-right-radius: 2px; }
+.bubble.user ::selection { background: var(--ink); }
+.bubble.assistant { align-self: flex-start; background: var(--surface); border-top-left-radius: 2px; }
+.bubble.error { align-self: center; background: var(--danger-bg); border-color: var(--danger-bg); color: var(--danger); font-size: 0.85rem; }
+.bubble.typing { color: var(--muted); }
+.confirm-box { background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius-card); padding: 1rem; font-size: 0.925rem; }
+.row { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+.chat form { display: flex; gap: 0.5rem; padding: 1rem 1.5rem; background: var(--surface); border-top: 1px solid var(--rule); }
 .chat form input { flex: 1; min-width: 0; }
 
 /* --- Móvil: el chat pasa debajo de la tienda --- */
 @media (max-width: 860px) {
   .layout {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto auto 70vh;
-    grid-template-areas: 'top' 'notice' 'main' 'chat';
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 70vh;
+    grid-template-areas: 'top' 'main' 'chat';
     height: auto;
   }
-  .topbar { flex-wrap: wrap; gap: 0.75rem; padding: 0.75rem 1rem; }
+  .topbar { flex-wrap: wrap; gap: 0.25rem 1rem; padding: 0.75rem 1rem; }
+  .topbar nav { order: 1; flex-basis: 100%; }
+  .session { margin-left: auto; }
+  .notice { top: 1rem; width: max-content; }
   main { overflow: visible; padding: 1rem; }
-  .chat { border-left: none; border-top: 2px dashed var(--rule); }
+  .cart td { padding: 0.75rem 0.25rem; }
+  .cart td:first-child { padding-left: 1rem; }
+  .cart td:last-child { padding-right: 1rem; }
+  .cart input[type='number'] { width: 60px; }
+  .chat { border-left: none; border-top: 1px solid var(--rule); }
 }
 
 /* --- Movimiento reducido --- */
 @media (prefers-reduced-motion: reduce) {
-  .product { transition: none; }
-  .product:hover { translate: none; rotate: var(--tilt, 0deg); }
-  button.primary { transition: none; }
-  button:active:not(:disabled) { translate: none; }
+  button, .product { transition: none; }
 }

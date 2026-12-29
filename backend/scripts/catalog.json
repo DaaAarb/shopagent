@@ -7,7 +7,8 @@
     "price_cents": 649,
     "stock": 25,
     "material": "Caucho natural",
-    "dog_size": "all"
+    "dog_size": "all",
+    "image_url": "/products/pelota-rebotona.webp"
   },
   {
     "slug": "pelota-chirrio",
@@ -17,7 +18,8 @@
     "price_cents": 799,
     "stock": 18,
     "material": "Látex",
-    "dog_size": "small"
+    "dog_size": "small",
+    "image_url": "/products/pelota-chirrio.webp"
   },
   {
     "slug": "hueso-roedor",
@@ -27,7 +29,8 @@
     "price_cents": 999,
     "stock": 12,
     "material": "Nailon reforzado",
-    "dog_size": "large"
+    "dog_size": "large",
+    "image_url": "/products/hueso-roedor.webp"
   },
   {
     "slug": "aro-mordisquitos",
@@ -37,7 +40,8 @@
     "price_cents": 849,
     "stock": 15,
     "material": "Caucho blando",
-    "dog_size": "small"
+    "dog_size": "small",
+    "image_url": "/products/aro-mordisquitos.webp"
   },
   {
     "slug": "cuerda-tira-y-afloja",
@@ -47,7 +51,8 @@
     "price_cents": 1199,
     "stock": 10,
     "material": "Algodón trenzado",
-    "dog_size": "large"
+    "dog_size": "large",
+    "image_url": "/products/cuerda-tira-y-afloja.webp"
   },
   {
     "slug": "lobito-de-peluche",
@@ -57,7 +62,8 @@
     "price_cents": 1499,
     "stock": 8,
     "material": "Felpa con relleno reciclado",
-    "dog_size": "all"
+    "dog_size": "all",
+    "image_url": "/products/lobito-de-peluche.webp"
   },
   {
     "slug": "erizo-crujiente",
@@ -67,16 +73,18 @@
     "price_cents": 1249,
     "stock": 3,
     "material": "Felpa con interior crujiente",
-    "dog_size": "small"
+    "dog_size": "small",
+    "image_url": "/products/erizo-crujiente.webp"
   },
   {
-    "slug": "cubo-premios",
-    "name": "Cubo Premios",
-    "category": "interactive",
-    "description": "Cubo que suelta golosinas al hacerlo rodar. Estimula la mente, ralentiza la comida y mantiene al perro ocupado cuando está solo en casa.",
-    "price_cents": 1699,
+    "slug": "estrella-marina",
+    "name": "Estrella Marina",
+    "category": "chew",
+    "description": "Estrella de mar de goma flexible para morder sin parar. Sus cinco brazos son fáciles de agarrar y su superficie rugosa masajea las encías.",
+    "price_cents": 899,
     "stock": 2,
-    "material": "Plástico apto para alimentos",
-    "dog_size": "all"
+    "material": "Goma natural",
+    "dog_size": "all",
+    "image_url": "/products/estrella-marina.webp"
   }
 ]

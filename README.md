@@ -39,12 +39,12 @@ El reto no es que el LLM llame a funciones, sino hacerlo **de forma segura**: un
 - Escalado a humano abriendo un ticket cuando no puede resolver algo.
 
 ### Interfaz (React)
-- Catálogo con filtro por categoría, ficha de producto e indicador de stock.
+- Catálogo con imágenes, filtro por categoría, ficha de producto e indicador de stock.
 - Carrito y *checkout*.
 - "Mis pedidos" con su estado.
 - Chat con el agente en un panel lateral, con botones para confirmar o rechazar acciones; los pedidos se refrescan solos tras una acción confirmada.
 - Pantalla de login y registro.
-- **Diseño propio:** un sistema visual con variables CSS (papel crema, tinta y rellenos rosa y lima), tarjetas tipo pegatina, fuentes servidas desde el propio proyecto y un bloque de color por categoría como imagen de producto.
+- **Diseño propio:** un sistema visual con variables CSS (barra de tinta, fondo gris claro y azul para las acciones), tarjetas blancas de borde fino, fuentes servidas desde el propio proyecto y una imagen original de cada juguete, generada con IA.
 - **Accesible:** navegación completa con teclado (tarjetas de producto, modal con Escape y foco retenido), foco visible, contraste AA en el texto, mensajes del chat anunciados a lectores de pantalla y respeto de `prefers-reduced-motion`.
 - **Adaptada a móvil:** en pantallas estrechas el chat pasa debajo de la tienda.
 
@@ -112,6 +112,13 @@ npm install
 npm run dev                        # tienda en http://localhost:5173 (entra con lucia@example.com / loba1234)
 ```
 
+### Arranque rápido en Windows
+
+Una vez hecha la instalación anterior, con doble clic:
+
+- `start-shopagent.cmd` arranca Docker, los contenedores, las migraciones, el backend y el frontend, y abre la tienda en http://localhost:5180 (API en :8010; si algún puerto está ocupado, usa el siguiente libre). Los servidores quedan en segundo plano y escriben en `logs/`.
+- `stop-shopagent.cmd` lo apaga todo. Los datos se conservan.
+
 ## Decisiones de diseño
 
 Se documentan como ADR (*Architecture Decision Records*) en [`docs/adr/`](docs/adr/):
@@ -123,4 +130,5 @@ Se documentan como ADR (*Architecture Decision Records*) en [`docs/adr/`](docs/a
 - [0005 · Repositorio genérico, unidad de trabajo y DTOs](docs/adr/0005-repository-unit-of-work-dtos.md)
 - [0006 · Diseño del agente: interfaz de LLM, confirmación en el backend e historial en Redis](docs/adr/0006-diseno-del-agente.md)
 - [0007 · Login con contraseña y sesión en cookie httpOnly](docs/adr/0007-login-cookie-httponly.md)
-- [0008 · Sistema visual con variables CSS y fuentes servidas desde el proyecto](docs/adr/0008-sistema-visual-y-fuentes-propias.md)
+- [0008 · Sistema visual con variables CSS y fuentes servidas desde el proyecto](docs/adr/0008-sistema-visual-y-fuentes-propias.md) *(estilo sustituido por la 0009)*
+- [0009 · Estilo de tinta y azul](docs/adr/0009-estilo-tinta-y-azul.md)

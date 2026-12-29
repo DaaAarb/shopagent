@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { useCart } from '../hooks/useCart'
 import type { Product } from '../services/types'
-import { CATEGORY_LABELS, DOG_SIZE_LABELS, formatPrice } from '../utils/format'
+import { DOG_SIZE_LABELS, formatPrice } from '../utils/format'
+import { ProductImage } from './ProductImage'
 
 interface Props {
   product: Product
@@ -55,6 +56,7 @@ export function ProductModal({ product, onClose, onAdded }: Props) {
   function add() {
     cart.add(product)
     onAdded(product)
+    onClose()
   }
 
   return (
@@ -71,9 +73,7 @@ export function ProductModal({ product, onClose, onAdded }: Props) {
         <button className="close" onClick={onClose} aria-label="Cerrar">
           ×
         </button>
-        <div className={`product-image large cat-${product.category}`} aria-hidden>
-          {CATEGORY_LABELS[product.category]}
-        </div>
+        <ProductImage product={product} large />
         <h2>{product.name}</h2>
         <p>{product.description}</p>
         <ul className="specs">
@@ -82,9 +82,6 @@ export function ProductModal({ product, onClose, onAdded }: Props) {
           </li>
           <li>
             <span className="muted">Recomendado para</span> {DOG_SIZE_LABELS[product.dog_size]}
-          </li>
-          <li>
-            <span className="muted">Disponibles</span> {product.stock}
           </li>
         </ul>
         <div className="product-footer">
