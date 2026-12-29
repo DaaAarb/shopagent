@@ -1,6 +1,6 @@
 # 0008 · Sistema visual con variables CSS y fuentes servidas desde el proyecto
 
-- **Estado:** aceptada
+- **Estado:** aceptada; el estilo "pegatina" y las fuentes concretas se sustituyen en la [0009](0009-estilo-tinta-y-azul.md)
 - **Fecha:** 2026-11-19
 
 ## Contexto
